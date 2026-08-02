@@ -215,7 +215,10 @@
 
       <div class="toolbar" id="toolbar">
           <div class="group left">
-              <div class="margin-right-large"><a id="header-logo" class="brand-logo" href="{{PUBLISHER_URL}}" target="_blank"></a></div>
+              <!-- neoHarness whitelabel: wrapper starts hidden — the stock wordmark must
+       never flash before editor permissions arrive; setBranding() reveals it
+       only for an explicit integrator logo. -->
+              <div class="margin-right-large hidden"><a id="header-logo" class="brand-logo" href="{{PUBLISHER_URL}}" target="_blank"></a></div>
           </div>     
           <div class="group center">
               <span id="title-doc-name"></span>

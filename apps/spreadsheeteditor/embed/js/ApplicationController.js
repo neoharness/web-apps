@@ -931,10 +931,18 @@ SSE.ApplicationController = new(function(){
             var logo = $('#header-logo');
             if (value.logo.visible===false) {
                 logo.addClass('hidden');
+                // neoHarness whitelabel: collapse the wrapper too — hiding only
+                // the anchor left its 12px .margin-right-large as a phantom
+                // gutter in the toolbar's left group.
+                logo.parent().addClass('hidden');
                 return;
             }
 
             if (value.logo.image || value.logo.imageEmbedded) {
+                // neoHarness whitelabel: the wrapper starts hidden in the
+                // template; an explicit integrator logo reveals it.
+                logo.parent().removeClass('hidden');
+                logo.removeClass('hidden');
                 logo.html('<img src="'+(value.logo.image || value.logo.imageEmbedded)+'" style="max-width:300px; max-height:20px;"/>');
                 logo.css({'background-image': 'none', width: 'auto', height: 'auto'});
 
