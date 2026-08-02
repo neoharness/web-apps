@@ -27,6 +27,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const REPO_ROOT  = path.resolve(__dirname, '..', '..');
 const BUILD_ROOT = process.env.BUILD_ROOT
@@ -44,6 +45,7 @@ const EDITORS = [
 ];
 
 const APPS_OUT = path.join(BUILD_ROOT, 'web-apps', 'apps');
+const STOCK_ONLYOFFICE_SHA256 = '2245a5d8f628e3084c2bc6ff0bf07354b1cecebf9f8457f78108a027f3c87401';
 
 if (!fs.existsSync(IMG_SRC)) {
     console.log(`deploy-theme-images: no theme images at ${IMG_SRC} — skipping`);
@@ -81,7 +83,26 @@ if (fs.existsSync(embedLogo)) {
         fs.mkdirSync(logoDir, { recursive: true });
         fs.copyFileSync(embedLogo, path.join(logoDir, 'logo.svg'));
     }
-    console.log('deploy-theme-images: embed logo deployed');
+
+    // The embed stylesheet consumes the shared common asset, not the
+    // per-editor copies above. Keep the shared and per-editor coordinates
+    // byte-identical so a theme cannot leave the stock wordmark visible.
+    const sharedLogo = path.join(
+        APPS_OUT, 'common', 'embed', 'resources', 'img', 'logo.svg'
+    );
+    fs.mkdirSync(path.dirname(sharedLogo), { recursive: true });
+    fs.copyFileSync(embedLogo, sharedLogo);
+
+    const digest = crypto.createHash('sha256')
+        .update(fs.readFileSync(sharedLogo))
+        .digest('hex');
+    if (digest === STOCK_ONLYOFFICE_SHA256) {
+        throw new Error(
+            'deploy-theme-images: shared embed logo is still the stock ' +
+            'ONLYOFFICE asset; refusing the build'
+        );
+    }
+    console.log(`deploy-theme-images: embed logo deployed; shared sha256=${digest}`);
 }
 
 console.log(`deploy-theme-images: theme images deployed to ${BUILD_ROOT}`);

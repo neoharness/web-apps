@@ -45,7 +45,9 @@ if (!BUILD_ROOT) {
 const COMMON_JSON    = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'build', 'common.json'), 'utf8'));
 // Mirror Gruntfile line 358: process.env['PRODUCT_VERSION'] takes precedence over common.json.
 const PKG_VERSION    = process.env.PRODUCT_VERSION || COMMON_JSON.version;
-const CUSTOMER_NAME  = process.env.APP_CUSTOMER_NAME || 'ONLYOFFICE';
+// A missing integrator name must not silently reintroduce a third-party brand
+// into the embedded surface.
+const CUSTOMER_NAME  = process.env.APP_CUSTOMER_NAME || '';
 const APPS_SRC       = path.join(REPO_ROOT, 'apps');
 const VENDOR_SRC     = path.join(REPO_ROOT, 'vendor');
 const BUILD_OUT      = path.join(BUILD_ROOT, 'web-apps');
