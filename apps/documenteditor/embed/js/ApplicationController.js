@@ -699,7 +699,13 @@ DE.ApplicationController = new(function(){
         appOptions.canLicense     = (licType === Asc.c_oLicenseResult.Success || licType === Asc.c_oLicenseResult.SuccessLimit);
         appOptions.canFillForms   = false; // use forms editor for filling forms
         appOptions.canSubmitForms = appOptions.canLicense && (typeof (config.customization) == 'object') && !!config.customization.submitForm;
-        appOptions.canBranding  = params.asc_getCustomization();
+        // neoHarness whitelabel: AGPL reports customization=false. The
+        // candidate needs only the explicit logo.visible=false hide operation;
+        // do not unlock arbitrary image or link branding customizations.
+        appOptions.canBranding  = typeof config.customization === 'object' &&
+            config.customization !== null &&
+            config.customization.logo &&
+            config.customization.logo.visible === false;
         appOptions.canBranding && setBranding(config.customization);
 
         var type = /^(?:(docxf|oform))$/.exec(docConfig.fileType);

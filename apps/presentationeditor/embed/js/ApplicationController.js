@@ -543,7 +543,13 @@ PE.ApplicationController = new(function(){
             return;
         }
 
-        appOptions.canBranding  = params.asc_getCustomization();
+        // neoHarness whitelabel: AGPL reports customization=false. The
+        // candidate needs only the explicit logo.visible=false hide operation;
+        // do not unlock arbitrary image or link branding customizations.
+        appOptions.canBranding  = typeof config.customization === 'object' &&
+            config.customization !== null &&
+            config.customization.logo &&
+            config.customization.logo.visible === false;
         appOptions.canBranding && setBranding(config.customization);
 
         var $parent = labelDocName.parent();
